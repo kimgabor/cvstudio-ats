@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Diseña un portafolio web profesional y descarga un archivo HTML listo para publicar gratis.">
+  <title>Creador de portafolio | CVStudio ATS</title>
+  <script src="https://cdn.tailwindcss.com"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css"><script defer src="assets/app.js"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <header class="border-b border-slate-200 bg-white"><nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4" aria-label="Navegación principal"><a class="font-extrabold text-slate-900" href="index.html">CVStudio <span class="text-blue-700">ATS</span></a><div class="flex gap-5 text-sm font-semibold"><a href="index.html">Inicio</a><a href="editor-cv.html">Crear CV</a></div></nav></header>
+  <main class="mx-auto max-w-7xl px-4 py-7">
+    <div class="flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-3xl font-extrabold text-slate-950">Tu portafolio profesional</h1><p class="mt-1 text-slate-600">Personaliza, previsualiza y descarga un único archivo HTML listo para publicar.</p></div><button id="portfolio-download" class="rounded-lg bg-blue-700 px-5 py-3 font-bold text-white hover:bg-blue-800" type="button">Descargar mi portafolio HTML</button></div>
+    <div class="portfolio-layout mt-6 grid items-start gap-5 lg:grid-cols-[minmax(330px,0.8fr)_minmax(480px,1.2fr)]">
+      <section class="form-card space-y-4" aria-label="Editor del portafolio">
+        <label>Nombre<input id="portfolio-name" placeholder="Tu nombre"></label>
+        <label>Titular profesional<input id="portfolio-title" placeholder="Diseñadora de producto · Desarrollo web"></label>
+        <label>Biografía<textarea id="portfolio-bio" rows="5" placeholder="Cuéntale al mundo qué haces y qué te apasiona..."></textarea></label>
+        <label>Correo de contacto<input id="portfolio-email" type="email" placeholder="hola@ejemplo.com"></label>
+        <label>LinkedIn<input id="portfolio-linkedin" type="url" placeholder="https://linkedin.com/in/..."></label>
+        <label>GitHub / sitio web<input id="portfolio-github" type="url" placeholder="https://github.com/..."></label>
+        <div class="flex items-center justify-between"><h2 class="font-bold text-slate-900">Proyectos</h2><button id="portfolio-add-project" class="add-button" type="button">+ Agregar proyecto</button></div>
+        <div id="portfolio-projects" class="space-y-3"></div>
+        <p class="text-xs leading-5 text-slate-500">El contenido se guarda en localStorage de este navegador. Al publicar el archivo, la información que incluyas será visible públicamente.</p>
+      </section>
+      <section aria-label="Vista previa del portafolio" class="portfolio-preview"><div id="portfolio-preview" class="portfolio-sheet"></div></section>
+    </div>
+  </main>
+  <footer class="flex justify-center gap-5 px-4 py-8 text-xs text-slate-500"><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a></footer>
+</body>
+</html>

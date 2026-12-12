@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Editor gratuito de currículum ATS con vista previa en vivo, recomendaciones y exportación PDF.">
+  <title>Editor de CV ATS | CVStudio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <header class="border-b border-slate-200 bg-white">
+    <nav class="mx-auto flex max-w-[1600px] items-center justify-between px-4 py-3" aria-label="Navegación principal">
+      <a class="font-extrabold text-slate-900" href="index.html">CVStudio <span class="text-blue-700">ATS</span></a>
+      <div class="flex items-center gap-4 text-sm font-semibold"><a href="index.html" class="text-slate-600 hover:text-blue-700">Inicio</a><a href="portafolio.html" class="text-slate-600 hover:text-blue-700">Portafolio</a></div>
+    </nav>
+  </header>
+  <main class="mx-auto max-w-[1600px] px-3 py-5 sm:px-5">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div><h1 class="text-2xl font-extrabold text-slate-950">Creador de CV ATS</h1><p class="text-sm text-slate-500">Tus cambios se guardan automáticamente en este navegador.</p></div>
+      <div class="flex flex-wrap gap-2">
+        <button id="pdf-import-button" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800" type="button">Subir PDF existente</button>
+        <button id="quick-paste-open-button" class="toolbar-button" type="button">Pegado rápido / Importar texto</button>
+        <input id="pdf-import-file" class="sr-only" type="file" accept=".pdf,application/pdf" aria-label="Seleccionar currículum PDF">
+        <button id="sample-button" class="toolbar-button" type="button">Cargar ejemplo lleno</button>
+        <button id="import-button" class="toolbar-button" type="button">Importar respaldo JSON</button>
+        <input id="import-file" class="sr-only" type="file" accept=".json,application/json" aria-label="Seleccionar respaldo JSON">
+        <button id="export-json-button" class="toolbar-button" type="button">Exportar respaldo JSON</button>
+        <button id="clear-button" class="toolbar-button text-red-700" type="button">Limpiar todo</button>
+      </div>
+    </div>
+    <aside class="mb-4 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-950" aria-label="Optimización ATS con inteligencia artificial">
+      <strong class="block font-extrabold">La IA mejora tu CV para que sí seas seleccionado</strong>
+      <span class="mt-1 block leading-6">La mayoría de los reclutadores usa filtros ATS antes de revisar los currículums. Optimiza tu perfil en segundos y gratis; compara los cambios y decide si quieres aplicarlos. Por defecto, los datos se procesan localmente; solo se envían a un servicio externo si el operador configura un endpoint de IA.</span>
+    </aside>
+    <div class="mb-4 grid gap-3 lg:grid-cols-[1fr_auto]">
+      <section class="rounded-xl border border-slate-200 bg-white p-4" aria-labelledby="score-heading">
+        <div class="flex items-center justify-between gap-3"><h2 id="score-heading" class="font-bold text-slate-900">Puntuación ATS estimada</h2><span id="score-value" class="text-xl font-extrabold text-blue-700" aria-live="polite">0%</span></div>
+        <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100"><div id="score-bar" class="h-full rounded-full bg-blue-600 transition-all" style="width:0%"></div></div>
+        <ul id="score-tips" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600" aria-live="polite"></ul>
+      </section>
+      <div class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
+        <label for="template-select" class="text-sm font-bold">Plantilla</label>
+        <select id="template-select" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <option value="harvard">Clásica Harvard</option>
+          <option value="executive">Ejecutiva Moderna</option>
+          <option value="tech">Minimalista Tech</option>
+          <option value="corporate">Corporativa Bicolor</option>
+          <option value="academic">Académica y Salud</option>
+          <option value="senior">Directiva / Senior</option>
+        </select>
+        <button id="ai-optimize-button" class="rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-violet-800" type="button">Optimizar mi CV automáticamente con IA</button>
+        <button id="pdf-button" class="rounded-lg bg-blue-700 px-3 py-2 text-sm font-bold text-white hover:bg-blue-800" type="button">Descargar PDF</button>
+      </div>
+      <p id="pdf-import-status" class="mb-4 hidden rounded-lg border px-4 py-3 text-sm font-semibold" role="status" aria-live="polite"></p>
+    </div>
+    <div class="mobile-tabs mb-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-200 p-1 lg:hidden">
+      <button id="edit-tab" class="rounded-lg bg-white px-3 py-2 text-sm font-bold" type="button" aria-selected="true">Editar Datos</button>
+      <button id="preview-tab" class="rounded-lg px-3 py-2 text-sm font-bold" type="button" aria-selected="false">Ver Vista Previa</button>
+    </div>
+    <div id="editor-layout" class="grid items-start gap-5 lg:grid-cols-[minmax(350px,0.9fr)_minmax(500px,1.1fr)]">
+      <section id="form-panel" class="space-y-4" aria-label="Formulario de currículum">
+        <form id="cv-form" autocomplete="on">
+          <fieldset class="form-card"><legend class="form-title">Datos personales</legend>
+            <div class="form-grid">
+              <label>Nombre completo<input name="name" autocomplete="name" placeholder="Ej. Ana García" required></label>
+              <label>Puesto objetivo<input name="target" placeholder="Ej. Analista de datos"></label>
+              <label>Teléfono<input name="phone" type="tel" autocomplete="tel"></label>
+              <label>Correo electrónico<input name="email" type="email" autocomplete="email"></label>
+              <label>Ciudad / país<input name="location" autocomplete="address-level2" placeholder="Ciudad, país"></label>
+              <label>LinkedIn<input name="linkedin" type="url" placeholder="https://linkedin.com/in/..."></label>
+              <label class="sm:col-span-2">Portafolio / sitio web<input name="website" type="url" placeholder="https://..."></label>
+            </div>
+          </fieldset>
+          <fieldset class="form-card"><legend class="form-title">Resumen profesional</legend>
+            <label>Perfil profesional<textarea name="summary" rows="5" maxlength="700" placeholder="Resume tu experiencia, especialidad y propuesta de valor..."></textarea></label>
+            <p class="mt-1 text-right text-xs text-slate-500"><span id="summary-count">0</span> caracteres · recomendado: 300–450</p>
+          </fieldset>
+          <section class="form-card" aria-labelledby="experience-title">
+            <div class="mb-3 flex items-center justify-between"><h2 id="experience-title" class="form-title !mb-0">Experiencia laboral</h2><button class="add-button" type="button" data-add="experience">+ Agregar puesto</button></div>
+            <div id="experience-list" class="space-y-3"></div>
+          </section>
+          <section class="form-card" aria-labelledby="education-title">
+            <div class="mb-3 flex items-center justify-between"><h2 id="education-title" class="form-title !mb-0">Educación y certificaciones</h2><button class="add-button" type="button" data-add="education">+ Agregar registro</button></div>
+            <div id="education-list" class="space-y-3"></div>
+          </section>
+          <fieldset class="form-card"><legend class="form-title">Habilidades e idiomas</legend>
+            <label>Habilidades técnicas<input name="technical" placeholder="Excel, SQL, gestión de proyectos"></label>
+            <label class="mt-3 block">Habilidades blandas<input name="soft" placeholder="Liderazgo, comunicación, colaboración"></label>
+            <div class="mb-2 mt-4 flex items-center justify-between"><span class="text-sm font-semibold">Idiomas</span><button class="add-button" type="button" data-add="language">+ Agregar idioma</button></div>
+            <div id="language-list" class="space-y-2"></div>
+          </fieldset>
+        </form>
+        <p id="save-status" class="px-1 text-xs text-slate-500" aria-live="polite">Guardado local activado.</p>
+      </section>
+      <section id="preview-panel" class="preview-panel" aria-label="Vista previa del currículum"><div id="cv-preview" class="cv-sheet template-harvard"></div></section>
+    </div>
+  </main>
+  <dialog id="ai-dialog" class="modal max-h-[calc(100vh-2rem)] w-[min(980px,calc(100%-2rem))] overflow-y-auto rounded-2xl p-0 shadow-2xl">
+    <div class="flex items-start justify-between border-b border-slate-200 p-5"><div><h2 class="text-xl font-extrabold">Compara tu CV optimizado</h2><p id="optimization-summary" class="mt-1 text-sm text-slate-600" aria-live="polite"></p></div><button id="ai-close-button" class="rounded-lg px-3 py-1 text-xl text-slate-500 hover:bg-slate-100" type="button" aria-label="Cerrar">×</button></div>
+    <div class="space-y-5 p-5">
+      <p class="text-sm leading-6 text-slate-600">Las palabras clave y los marcadores entre corchetes son sugerencias. Verifica que reflejen tu experiencia antes de aceptar.</p>
+      <div id="optimization-comparison" class="grid gap-4 md:grid-cols-2"></div>
+      <div class="flex flex-wrap justify-end gap-2"><button id="discard-optimization-button" class="toolbar-button" type="button">Deshacer y conservar mi versión</button><button id="accept-optimization-button" class="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-blue-800" type="button">Aceptar cambios</button></div>
+      <details class="advanced-ai rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <summary class="cursor-pointer font-bold text-slate-800">Modo avanzado: Prompt Maestro externo (opcional)</summary>
+        <div class="mt-4 space-y-4">
+          <p class="text-xs leading-5 text-slate-600">Si prefieres usar otro servicio de IA, copia el prompt. Al compartirlo, sus datos quedan sujetos a las políticas de ese servicio.</p>
+          <label class="block text-sm font-bold">Prompt Maestro<textarea id="ai-prompt" class="mt-2 min-h-36 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal" readonly></textarea></label>
+          <div class="flex flex-wrap gap-2"><button id="copy-prompt-button" class="rounded-lg bg-violet-700 px-4 py-2 text-sm font-bold text-white" type="button">Copiar Prompt</button><a class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT ↗</a><a class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Abrir Gemini ↗</a><a class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Abrir Claude ↗</a></div>
+          <label class="block text-sm font-bold">Pega aquí la respuesta de la IA<textarea id="ai-response" class="mt-2 min-h-28 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal" placeholder='Pega JSON con "summary" y "experiences", o texto estructurado.'></textarea></label>
+          <div class="flex justify-end"><button id="apply-ai-button" class="rounded-lg border border-violet-300 bg-white px-4 py-2 text-sm font-bold text-violet-800 hover:bg-violet-50" type="button">Comparar respuesta externa</button></div>
+        </div>
+      </details>
+    </div>
+  </dialog>
+  <dialog id="download-dialog" class="modal w-[min(480px,calc(100%-2rem))] rounded-2xl p-6 text-center shadow-2xl">
+    <h2 class="text-xl font-extrabold">Preparando tu currículum</h2><p class="mt-2 text-sm text-slate-600">Se abrirá el diálogo de impresión; selecciona «Guardar como PDF».</p><div class="ad-slot my-5" aria-label="Espacio reservado para publicidad"><!-- Espacio AdSense Pantalla Descarga -->Espacio reservado para publicidad</div><div class="mx-auto h-2 max-w-xs overflow-hidden rounded-full bg-slate-100"><div id="download-progress" class="h-full w-0 bg-blue-600 transition-all"></div></div><p id="download-message" class="mt-3 text-sm text-slate-500" aria-live="polite">Preparando exportación…</p>
+  </dialog>
+  <dialog id="quick-paste-dialog" class="modal w-[min(720px,calc(100%-2rem))] rounded-2xl p-0 shadow-2xl">
+    <div class="flex items-start justify-between border-b border-slate-200 p-5"><div><h2 class="text-xl font-extrabold">Pegado rápido / Importar texto</h2><p class="mt-1 text-sm text-slate-500">Pega aquí el texto de tu CV para detectar y organizar sus secciones.</p></div><button id="quick-paste-close-button" class="rounded-lg px-3 py-1 text-xl text-slate-500 hover:bg-slate-100" type="button" aria-label="Cerrar">×</button></div>
+    <div class="space-y-4 p-5"><label for="quick-paste-text" class="block text-sm font-bold">Texto del currículum</label><textarea id="quick-paste-text" class="min-h-64 w-full rounded-lg border border-slate-300 p-3 text-sm font-normal" placeholder="Pega el texto copiado de tu CV. Incluye encabezados como Perfil, Experiencia, Educación, Habilidades e Idiomas para mejorar la detección."></textarea><p class="text-xs leading-5 text-slate-500">El texto se procesa localmente en tu navegador. Revisa los campos y corrige cualquier dato detectado de forma incorrecta.</p><div class="flex justify-end"><button id="quick-paste-import-button" class="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800" type="button">Importar y organizar texto</button></div></div>
+  </dialog>
+  <div id="print-root" aria-hidden="true"></div>
+  <footer class="mx-auto flex max-w-7xl justify-center gap-5 px-4 py-8 text-xs text-slate-500"><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a></footer>
+</body>
+</html>
